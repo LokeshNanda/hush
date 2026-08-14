@@ -7,4 +7,5 @@ data class HushSettings(
     val use24hClock: Boolean? = null,
     val onboardingDone: Boolean = false,
     val usageHintDismissed: Boolean = false,
+    val defaultHintDismissed: Boolean = false,
 )

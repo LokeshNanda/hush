@@ -20,6 +20,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             use24hClock = p[KEY_USE_24H],
             onboardingDone = p[KEY_ONBOARDING_DONE] ?: false,
             usageHintDismissed = p[KEY_USAGE_HINT_DISMISSED] ?: false,
+            defaultHintDismissed = p[KEY_DEFAULT_HINT_DISMISSED] ?: false,
         )
     }
 
@@ -42,6 +43,8 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
 
     suspend fun setUsageHintDismissed() = dataStore.edit { it[KEY_USAGE_HINT_DISMISSED] = true }
 
+    suspend fun setDefaultHintDismissed() = dataStore.edit { it[KEY_DEFAULT_HINT_DISMISSED] = true }
+
     companion object {
         const val MAX_FAVORITES = 8
         private val KEY_FAVORITES = stringPreferencesKey("favorites")
@@ -50,5 +53,6 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         private val KEY_USE_24H = booleanPreferencesKey("use_24h_clock")
         private val KEY_ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
         private val KEY_USAGE_HINT_DISMISSED = booleanPreferencesKey("usage_hint_dismissed")
+        private val KEY_DEFAULT_HINT_DISMISSED = booleanPreferencesKey("default_hint_dismissed")
     }
 }

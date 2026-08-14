@@ -22,17 +22,17 @@ class SettingsRepositoryTest {
     @get:Rule
     val tmp = TemporaryFolder()
 
-    // DEVIATION from the brief's stated fallback: PreferenceDataStoreFactory.createWithPath
-    // on the jvmAndroid target is sugar over the same java.io.File-based FileStorage as
-    // create(produceFile = ...) (verified by decompiling datastore-preferences-core-android
-    // 1.1.7 — createWithPath just wraps the Path in a Function0<File> and delegates). On
-    // Windows, java.io.File.renameTo() cannot overwrite an existing destination (confirmed
-    // with a standalone repro), so any *second* write to the same DataStore file fails with
-    // "Unable to rename ... This likely means that there are multiple instances of
-    // DataStore for this file." Constructing the Storage directly with OkioStorage +
-    // okio.FileSystem.SYSTEM routes the rename through Okio's NIO-based atomic move, which
-    // handles Windows overwrite correctly. Still real Preferences DataStore, still a plain
-    // JVM unit test, no Robolectric, no production code touched.
+    // PreferenceDataStoreFactory.createWithPath on the jvmAndroid target is sugar over the
+    // same java.io.File-based FileStorage as create(produceFile = ...) (verified by
+    // decompiling datastore-preferences-core-android 1.1.7 — createWithPath just wraps the
+    // Path in a Function0<File> and delegates). On Windows, java.io.File.renameTo() cannot
+    // overwrite an existing destination (confirmed with a standalone repro), so any *second*
+    // write to the same DataStore file fails with "Unable to rename ... This likely means
+    // that there are multiple instances of DataStore for this file." Constructing the
+    // Storage directly with OkioStorage + okio.FileSystem.SYSTEM routes the rename through
+    // Okio's NIO-based atomic move, which handles Windows overwrite correctly. Still real
+    // Preferences DataStore, still a plain JVM unit test, no Robolectric, no production code
+    // touched.
     private fun runWithRepo(block: suspend (SettingsRepository) -> Unit) = runTest {
         val scope = CoroutineScope(UnconfinedTestDispatcher(testScheduler) + Job())
         val storage = OkioStorage(FileSystem.SYSTEM, PreferencesSerializer) {
