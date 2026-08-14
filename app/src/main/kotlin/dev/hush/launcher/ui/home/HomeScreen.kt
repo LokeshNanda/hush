@@ -57,6 +57,7 @@ fun HomeScreen(vm: HomeViewModel, screenTimeText: String?, onEnableScreenTime: (
                         if (totalDrag < -100.dp.toPx()) vm.onSwipeUp()
                         totalDrag = 0f
                     },
+                    onDragCancel = { totalDrag = 0f },
                 ) { _, dragAmount -> totalDrag += dragAmount }
             }
             .combinedClickable(onClick = {}, onLongClick = { vm.onLongPress() })
