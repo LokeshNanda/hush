@@ -64,7 +64,10 @@ fun PauseScreen(
             "i'll skip it",
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier
-                .clickable(onClick = onAbandon)
+                .clickable(onClick = {
+                    vm.cancel()
+                    onAbandon()
+                })
                 .padding(24.dp),
         )
     }
