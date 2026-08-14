@@ -17,6 +17,7 @@ import dev.hush.launcher.ui.home.HomeScreen
 import dev.hush.launcher.ui.home.HomeViewModel
 import dev.hush.launcher.ui.search.SearchScreen
 import dev.hush.launcher.ui.search.SearchViewModel
+import dev.hush.launcher.ui.settings.SettingsScreen
 
 @Composable
 fun HushApp(container: AppContainer) {
@@ -51,7 +52,7 @@ fun HushApp(container: AppContainer) {
                     SearchScreen(vm)
                 }
                 is Screen.Pause -> { /* Task 13 */ }
-                is Screen.Settings -> { /* Task 12 */ }
+                is Screen.Settings -> SettingsScreen(container)
             }
         }
     }
