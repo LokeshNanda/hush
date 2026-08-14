@@ -20,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
-import dev.hush.launcher.data.settings.HushSettings
 import dev.hush.launcher.di.AppContainer
 import dev.hush.launcher.domain.isDefaultLauncher
 import dev.hush.launcher.ui.home.HomeScreen
@@ -94,12 +93,14 @@ fun HushApp(container: AppContainer) {
                         SearchScreen(vm)
                     }
                     is Screen.Pause -> {
-                        val settings by container.settingsRepository.settings
-                            .collectAsState(initial = HushSettings())
                         PauseScreen(
                             app = s.app,
-                            pauseSeconds = settings.pauseSeconds,
-                            onLaunch = { container.coordinator.launchNow(s.app) },
+                            pauseSeconds = s.pauseSeconds,
+                            onLaunch = {
+                                if (container.navigator.screen.value == s) {
+                                    container.coordinator.launchNow(s.app)
+                                }
+                            },
                             onAbandon = { container.navigator.goHome() },
                         )
                     }

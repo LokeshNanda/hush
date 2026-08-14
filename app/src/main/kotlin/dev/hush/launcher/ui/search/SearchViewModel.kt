@@ -33,7 +33,7 @@ class SearchViewModel(
 
     fun onQueryChange(q: String) { _query.value = q }
 
-    fun onResultTapped(app: AppInfo) = coordinator.requestLaunch(app, settings.value.distracting)
+    fun onResultTapped(app: AppInfo) = coordinator.requestLaunch(app, settings.value)
 
     fun onGo() { results.value.firstOrNull()?.let(::onResultTapped) }
 }

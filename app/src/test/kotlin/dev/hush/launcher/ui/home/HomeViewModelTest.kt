@@ -41,7 +41,7 @@ class HomeViewModelTest {
         settings.toggleDistracting(feed.id)
         val vm = vm()
         vm.onAppTapped(feed)
-        assertEquals(Screen.Pause(feed), navigator.screen.value)
+        assertEquals(Screen.Pause(feed, 10), navigator.screen.value)
         assertEquals(emptyList<AppInfo>(), repo.launched)
     }
 

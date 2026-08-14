@@ -81,4 +81,11 @@ class SettingsRepositoryTest {
         repo.setPauseSeconds(600)
         repo.settings.test { assertEquals(60, awaitItem().pauseSeconds) }
     }
+
+    @Test
+    fun `default hint dismissed defaults false then sticks once set`() = runWithRepo { repo ->
+        repo.settings.test { assertEquals(false, awaitItem().defaultHintDismissed) }
+        repo.setDefaultHintDismissed()
+        repo.settings.test { assertEquals(true, awaitItem().defaultHintDismissed) }
+    }
 }

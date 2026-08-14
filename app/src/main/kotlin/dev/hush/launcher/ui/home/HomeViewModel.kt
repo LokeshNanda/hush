@@ -49,7 +49,11 @@ class HomeViewModel(
         viewModelScope.launch { settingsRepository.setUsageHintDismissed() }
     }
 
-    fun onAppTapped(app: AppInfo) = coordinator.requestLaunch(app, settings.value.distracting)
+    fun dismissDefaultHint() {
+        viewModelScope.launch { settingsRepository.setDefaultHintDismissed() }
+    }
+
+    fun onAppTapped(app: AppInfo) = coordinator.requestLaunch(app, settings.value)
     fun onSwipeUp() = navigator.go(Screen.Search)
     fun onLongPress() = navigator.go(Screen.Settings)
 }

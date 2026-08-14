@@ -62,7 +62,7 @@ class SearchViewModelTest {
         val vm = vm()
         vm.onQueryChange("news")
         vm.onResultTapped(news)
-        assertEquals(Screen.Pause(news), navigator.screen.value)
+        assertEquals(Screen.Pause(news, 10), navigator.screen.value)
         assertEquals(emptyList<AppInfo>(), repo.launched)
     }
 }
