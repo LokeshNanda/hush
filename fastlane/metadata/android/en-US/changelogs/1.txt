@@ -1,0 +1,2 @@
+First release: text-only home, type-to-find search, pause-before-open
+for distracting apps, daily screen time.

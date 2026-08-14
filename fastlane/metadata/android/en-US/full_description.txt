@@ -1,0 +1,9 @@
+hush replaces your home screen with typography on a plain background: a
+clock, up to eight favorite apps as plain text, and today's screen time.
+
+There is no app drawer. Other apps are reached by typing their name.
+Apps you mark as distracting make you wait through a short countdown
+before opening — with a one-tap way to change your mind.
+
+hush has no internet permission. It cannot track you, show ads, or send
+anything anywhere.
