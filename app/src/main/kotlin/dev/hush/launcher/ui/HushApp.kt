@@ -15,6 +15,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.hush.launcher.di.AppContainer
 import dev.hush.launcher.ui.home.HomeScreen
 import dev.hush.launcher.ui.home.HomeViewModel
+import dev.hush.launcher.ui.search.SearchScreen
+import dev.hush.launcher.ui.search.SearchViewModel
 
 @Composable
 fun HushApp(container: AppContainer) {
@@ -42,7 +44,12 @@ fun HushApp(container: AppContainer) {
                     }
                     HomeScreen(vm, screenTimeText = null, onEnableScreenTime = null)
                 }
-                is Screen.Search -> { /* Task 11 */ }
+                is Screen.Search -> {
+                    val vm: SearchViewModel = viewModel {
+                        SearchViewModel(container.appRepository, container.settingsRepository, container.coordinator)
+                    }
+                    SearchScreen(vm)
+                }
                 is Screen.Pause -> { /* Task 13 */ }
                 is Screen.Settings -> { /* Task 12 */ }
             }
