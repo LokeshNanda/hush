@@ -8,13 +8,16 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
+import dev.hush.launcher.data.settings.HushSettings
 import dev.hush.launcher.di.AppContainer
 import dev.hush.launcher.ui.home.HomeScreen
 import dev.hush.launcher.ui.home.HomeViewModel
+import dev.hush.launcher.ui.pause.PauseScreen
 import dev.hush.launcher.ui.search.SearchScreen
 import dev.hush.launcher.ui.search.SearchViewModel
 import dev.hush.launcher.ui.settings.SettingsScreen
@@ -26,6 +29,16 @@ fun HushApp(container: AppContainer) {
     // One back rule: everything goes home; back on Home is swallowed.
     // A HOME activity must never finish.
     BackHandler(enabled = true) { container.navigator.goHome() }
+
+    // Guard: if the paused app gets uninstalled mid-countdown, bail to Home
+    // instead of leaving the user stranded on a pause screen for a dead app.
+    val apps by container.appRepository.apps.collectAsState()
+    LaunchedEffect(screen, apps) {
+        val paused = screen
+        if (paused is Screen.Pause && apps.isNotEmpty() && apps.none { it.id == paused.app.id }) {
+            container.navigator.goHome()
+        }
+    }
 
     Surface(modifier = Modifier.fillMaxSize()) {
         AnimatedContent(
@@ -51,7 +64,16 @@ fun HushApp(container: AppContainer) {
                     }
                     SearchScreen(vm)
                 }
-                is Screen.Pause -> { /* Task 13 */ }
+                is Screen.Pause -> {
+                    val settings by container.settingsRepository.settings
+                        .collectAsState(initial = HushSettings())
+                    PauseScreen(
+                        app = s.app,
+                        pauseSeconds = settings.pauseSeconds,
+                        onLaunch = { container.coordinator.launchNow(s.app) },
+                        onAbandon = { container.navigator.goHome() },
+                    )
+                }
                 is Screen.Settings -> SettingsScreen(container)
             }
         }
