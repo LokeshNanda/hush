@@ -1,5 +1,7 @@
 package dev.hush.launcher.ui.home
 
+import android.content.Intent
+import android.provider.Settings
 import android.text.format.DateFormat
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -29,7 +31,12 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 @Composable
-fun HomeScreen(vm: HomeViewModel, screenTimeText: String?, onEnableScreenTime: (() -> Unit)?) {
+fun HomeScreen(
+    vm: HomeViewModel,
+    screenTimeText: String?,
+    onEnableScreenTime: (() -> Unit)?,
+    showDefaultHint: Boolean = false,
+) {
     val favorites by vm.favorites.collectAsState()
     val settings by vm.settings.collectAsState()
     val context = LocalContext.current
@@ -104,6 +111,15 @@ fun HomeScreen(vm: HomeViewModel, screenTimeText: String?, onEnableScreenTime: (
                         onLongClick = { vm.dismissUsageHint() },
                     ),
                 )
+        }
+        if (showDefaultHint) {
+            Text(
+                "hush isn't your home app yet — tap to fix",
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.combinedClickable(onClick = {
+                    context.startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
+                }, onLongClick = {}),
+            )
         }
     }
 }

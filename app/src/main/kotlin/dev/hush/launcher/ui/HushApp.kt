@@ -13,13 +13,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.hush.launcher.data.settings.HushSettings
 import dev.hush.launcher.di.AppContainer
+import dev.hush.launcher.domain.isDefaultLauncher
 import dev.hush.launcher.ui.home.HomeScreen
 import dev.hush.launcher.ui.home.HomeViewModel
+import dev.hush.launcher.ui.onboarding.OnboardingScreen
 import dev.hush.launcher.ui.pause.PauseScreen
 import dev.hush.launcher.ui.search.SearchScreen
 import dev.hush.launcher.ui.search.SearchViewModel
@@ -43,51 +46,58 @@ fun HushApp(container: AppContainer) {
         }
     }
 
+    val appSettings by container.settingsRepository.settings.collectAsState(initial = null)
     Surface(modifier = Modifier.fillMaxSize()) {
-        AnimatedContent(
-            targetState = screen,
-            transitionSpec = { fadeIn() togetherWith fadeOut() },
-            label = "screen",
-        ) { s ->
-            when (s) {
-                is Screen.Home -> {
-                    val vm: HomeViewModel = viewModel {
-                        HomeViewModel(
-                            container.appRepository,
-                            container.settingsRepository,
-                            container.usageStatsRepository,
-                            container.coordinator,
-                            container.navigator,
+        when {
+            appSettings == null -> Unit // one-frame blank while DataStore loads
+            !appSettings!!.onboardingDone -> OnboardingScreen(container)
+            else -> AnimatedContent(
+                targetState = screen,
+                transitionSpec = { fadeIn() togetherWith fadeOut() },
+                label = "screen",
+            ) { s ->
+                when (s) {
+                    is Screen.Home -> {
+                        val vm: HomeViewModel = viewModel {
+                            HomeViewModel(
+                                container.appRepository,
+                                container.settingsRepository,
+                                container.usageStatsRepository,
+                                container.coordinator,
+                                container.navigator,
+                            )
+                        }
+                        val screenTime by vm.screenTimeText.collectAsState()
+                        val settings by vm.settings.collectAsState()
+                        val context = LocalContext.current
+                        val showDefaultHint = remember { !isDefaultLauncher(context) }
+                        HomeScreen(
+                            vm = vm,
+                            screenTimeText = screenTime,
+                            onEnableScreenTime = if (screenTime == null && !settings.usageHintDismissed) {
+                                { context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
+                            } else null,
+                            showDefaultHint = showDefaultHint,
                         )
                     }
-                    val screenTime by vm.screenTimeText.collectAsState()
-                    val settings by vm.settings.collectAsState()
-                    val context = LocalContext.current
-                    HomeScreen(
-                        vm = vm,
-                        screenTimeText = screenTime,
-                        onEnableScreenTime = if (screenTime == null && !settings.usageHintDismissed) {
-                            { context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
-                        } else null,
-                    )
-                }
-                is Screen.Search -> {
-                    val vm: SearchViewModel = viewModel {
-                        SearchViewModel(container.appRepository, container.settingsRepository, container.coordinator)
+                    is Screen.Search -> {
+                        val vm: SearchViewModel = viewModel {
+                            SearchViewModel(container.appRepository, container.settingsRepository, container.coordinator)
+                        }
+                        SearchScreen(vm)
                     }
-                    SearchScreen(vm)
+                    is Screen.Pause -> {
+                        val settings by container.settingsRepository.settings
+                            .collectAsState(initial = HushSettings())
+                        PauseScreen(
+                            app = s.app,
+                            pauseSeconds = settings.pauseSeconds,
+                            onLaunch = { container.coordinator.launchNow(s.app) },
+                            onAbandon = { container.navigator.goHome() },
+                        )
+                    }
+                    is Screen.Settings -> SettingsScreen(container)
                 }
-                is Screen.Pause -> {
-                    val settings by container.settingsRepository.settings
-                        .collectAsState(initial = HushSettings())
-                    PauseScreen(
-                        app = s.app,
-                        pauseSeconds = settings.pauseSeconds,
-                        onLaunch = { container.coordinator.launchNow(s.app) },
-                        onAbandon = { container.navigator.goHome() },
-                    )
-                }
-                is Screen.Settings -> SettingsScreen(container)
             }
         }
     }
