@@ -64,9 +64,8 @@ dependencies {
     // Windows JVM unit tests: java.io.File.renameTo() is not atomic when the destination
     // already exists, which breaks DataStore's default File-based storage on a test's
     // second write to the same file. Brings in OkioStorage/PreferencesSerializer so the
-    // test can build the DataStore on Okio's NIO-based atomic move instead. See task-6
-    // brief and task-6-report.md for the fallback deviation this required.
-    testImplementation("androidx.datastore:datastore-preferences-core:1.1.7")
+    // test can build the DataStore on Okio's NIO-based atomic move instead.
+    testImplementation(libs.androidx.datastore.preferences.core)
 
     androidTestImplementation(libs.androidx.test.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))

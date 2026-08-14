@@ -9,7 +9,7 @@ Run before each release, ideally on API 26, 29, and 34+ emulators.
 - [ ] Back on home does nothing (no flash, no exit)
 - [ ] `adb shell am kill dev.hush.launcher` then HOME → cold start < ~500ms,
       correct favorites
-- [ ] Rotate / dark-light toggle on every screen
+- [ ] Dark/light system toggle on every screen (app is portrait-locked by design — verify no rotation occurs)
 
 ## Apps
 - [ ] Install an app while on Search → appears in results live
