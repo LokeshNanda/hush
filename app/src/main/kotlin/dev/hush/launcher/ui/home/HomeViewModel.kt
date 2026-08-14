@@ -6,17 +6,23 @@ import dev.hush.launcher.data.apps.AppInfo
 import dev.hush.launcher.data.apps.AppRepository
 import dev.hush.launcher.data.settings.HushSettings
 import dev.hush.launcher.data.settings.SettingsRepository
+import dev.hush.launcher.data.usage.UsageStatsRepository
 import dev.hush.launcher.domain.LaunchCoordinator
+import dev.hush.launcher.domain.ScreenTimeFormatter
 import dev.hush.launcher.ui.HushNavigator
 import dev.hush.launcher.ui.Screen
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 class HomeViewModel(
     appRepository: AppRepository,
-    settingsRepository: SettingsRepository,
+    private val settingsRepository: SettingsRepository,
+    private val usageStatsRepository: UsageStatsRepository,
     private val coordinator: LaunchCoordinator,
     private val navigator: HushNavigator,
 ) : ViewModel() {
@@ -28,6 +34,20 @@ class HomeViewModel(
         combine(appRepository.apps, settings) { apps, s ->
             s.favorites.mapNotNull { id -> apps.firstOrNull { it.id == id } }
         }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    private val _screenTimeText = MutableStateFlow<String?>(null)
+    val screenTimeText: StateFlow<String?> = _screenTimeText.asStateFlow()
+
+    fun refreshScreenTime() {
+        viewModelScope.launch {
+            _screenTimeText.value =
+                usageStatsRepository.todayScreenTimeMillis()?.let(ScreenTimeFormatter::format)
+        }
+    }
+
+    fun dismissUsageHint() {
+        viewModelScope.launch { settingsRepository.setUsageHintDismissed() }
+    }
 
     fun onAppTapped(app: AppInfo) = coordinator.requestLaunch(app, settings.value.distracting)
     fun onSwipeUp() = navigator.go(Screen.Search)

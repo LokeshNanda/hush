@@ -5,6 +5,8 @@ import androidx.datastore.preferences.preferencesDataStore
 import dev.hush.launcher.data.apps.AppRepository
 import dev.hush.launcher.data.apps.DefaultAppRepository
 import dev.hush.launcher.data.settings.SettingsRepository
+import dev.hush.launcher.data.usage.DefaultUsageStatsRepository
+import dev.hush.launcher.data.usage.UsageStatsRepository
 import dev.hush.launcher.domain.LaunchCoordinator
 import dev.hush.launcher.ui.HushNavigator
 import kotlinx.coroutines.CoroutineScope
@@ -20,6 +22,7 @@ class AppContainer(context: Context) {
 
     val settingsRepository by lazy { SettingsRepository(appContext.dataStore) }
     val appRepository: AppRepository by lazy { DefaultAppRepository(appContext, appScope) }
+    val usageStatsRepository: UsageStatsRepository by lazy { DefaultUsageStatsRepository(appContext) }
     val navigator = HushNavigator()
     val coordinator by lazy { LaunchCoordinator(appRepository, navigator) }
 }

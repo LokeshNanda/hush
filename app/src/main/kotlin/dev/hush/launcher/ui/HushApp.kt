@@ -1,5 +1,7 @@
 package dev.hush.launcher.ui
 
+import android.content.Intent
+import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -12,6 +14,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.hush.launcher.data.settings.HushSettings
 import dev.hush.launcher.di.AppContainer
@@ -52,11 +55,21 @@ fun HushApp(container: AppContainer) {
                         HomeViewModel(
                             container.appRepository,
                             container.settingsRepository,
+                            container.usageStatsRepository,
                             container.coordinator,
                             container.navigator,
                         )
                     }
-                    HomeScreen(vm, screenTimeText = null, onEnableScreenTime = null)
+                    val screenTime by vm.screenTimeText.collectAsState()
+                    val settings by vm.settings.collectAsState()
+                    val context = LocalContext.current
+                    HomeScreen(
+                        vm = vm,
+                        screenTimeText = screenTime,
+                        onEnableScreenTime = if (screenTime == null && !settings.usageHintDismissed) {
+                            { context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
+                        } else null,
+                    )
                 }
                 is Screen.Search -> {
                     val vm: SearchViewModel = viewModel {

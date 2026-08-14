@@ -42,6 +42,13 @@ fun HomeScreen(vm: HomeViewModel, screenTimeText: String?, onEnableScreenTime: (
         }
     }
 
+    LaunchedEffect(Unit) {
+        while (true) {
+            vm.refreshScreenTime()
+            delay(60_000)
+        }
+    }
+
     val use24h = settings.use24hClock ?: DateFormat.is24HourFormat(context)
     val timePattern = if (use24h) "HH:mm" else "h:mm"
     val timeText = now.format(DateTimeFormatter.ofPattern(timePattern, Locale.getDefault()))
@@ -92,7 +99,10 @@ fun HomeScreen(vm: HomeViewModel, screenTimeText: String?, onEnableScreenTime: (
                 Text(
                     "enable screen time",
                     style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.combinedClickable(onClick = onEnableScreenTime, onLongClick = {}),
+                    modifier = Modifier.combinedClickable(
+                        onClick = onEnableScreenTime,
+                        onLongClick = { vm.dismissUsageHint() },
+                    ),
                 )
         }
     }
