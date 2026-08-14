@@ -37,6 +37,16 @@ fun SettingsScreen(container: AppContainer) {
     val scope = rememberCoroutineScope()
     var picker by remember { mutableStateOf(PickerMode.None) }
 
+    // Ghost favorites (uninstalled apps still in the stored list) would otherwise
+    // consume the 8-cap and can't be removed via the picker or reordered correctly.
+    // Prune against the live app list before every mutation. If apps hasn't loaded
+    // yet, use the stored list unchanged so we don't wipe favorites prematurely.
+    val currentFavorites = if (apps.isNotEmpty()) {
+        settings.favorites.filter { id -> apps.any { it.id == id } }
+    } else {
+        settings.favorites
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -47,10 +57,10 @@ fun SettingsScreen(container: AppContainer) {
             PickerMode.Favorites -> {
                 AppPicker(
                     apps = apps,
-                    selectedIds = settings.favorites.toSet(),
+                    selectedIds = currentFavorites.toSet(),
                     onToggle = { app ->
                         scope.launch {
-                            val current = settings.favorites
+                            val current = currentFavorites
                             container.settingsRepository.setFavorites(
                                 if (app.id in current) current - app.id else current + app.id,
                             )
@@ -88,18 +98,18 @@ fun SettingsScreen(container: AppContainer) {
                 Spacer(Modifier.height(32.dp))
 
                 Text("favorites", style = MaterialTheme.typography.titleLarge)
-                settings.favorites.forEachIndexed { index, id ->
+                currentFavorites.forEachIndexed { index, id ->
                     val label = apps.firstOrNull { it.id == id }?.label?.lowercase() ?: return@forEachIndexed
                     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                         Text("↑  ", Modifier.clickable {
-                            scope.launch { container.settingsRepository.setFavorites(settings.favorites.move(index, -1)) }
+                            scope.launch { container.settingsRepository.setFavorites(currentFavorites.move(index, -1)) }
                         })
                         Text("↓  ", Modifier.clickable {
-                            scope.launch { container.settingsRepository.setFavorites(settings.favorites.move(index, +1)) }
+                            scope.launch { container.settingsRepository.setFavorites(currentFavorites.move(index, +1)) }
                         })
                         Text("✕", Modifier.clickable {
-                            scope.launch { container.settingsRepository.setFavorites(settings.favorites - id) }
+                            scope.launch { container.settingsRepository.setFavorites(currentFavorites - id) }
                         })
                     }
                 }
