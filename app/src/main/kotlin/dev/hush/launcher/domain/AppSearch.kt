@@ -23,7 +23,7 @@ object AppSearch {
                 }
                 rank to app
             }
-            .sortedWith(compareBy({ it.first }, { it.second.label.lowercase() }))
+            .sortedWith(compareBy({ it.first }, { normalize(it.second.label) }))
             .map { it.second }
     }
 

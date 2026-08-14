@@ -45,10 +45,8 @@ class AppSearchTest {
     }
 
     @Test
-    fun `ties within a rank are alphabetical`() {
+    fun `ties within a rank are alphabetical, diacritic-insensitively`() {
         val results = AppSearch.filter("c", apps).map { it.label }
-        assertEquals(listOf("Calendar", "Camera", "Clock", "Câmera Pro"), results.take(4).sorted().let { _ -> results.take(4) }.sorted())
-        // simpler assertion: first rank group is alphabetically ordered
-        assertEquals(results.take(4).sorted(), results.take(4))
+        assertEquals(listOf("Calendar", "Camera", "Câmera Pro", "Clock"), results.take(4))
     }
 }
