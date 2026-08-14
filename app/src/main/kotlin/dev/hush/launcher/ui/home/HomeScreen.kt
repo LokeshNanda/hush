@@ -116,9 +116,15 @@ fun HomeScreen(
             Text(
                 "hush isn't your home app yet — tap to fix",
                 style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.combinedClickable(onClick = {
-                    context.startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
-                }, onLongClick = {}),
+                modifier = Modifier.combinedClickable(
+                    onClick = {
+                        try {
+                            context.startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
+                        } catch (_: Exception) {
+                        }
+                    },
+                    onLongClick = { vm.dismissDefaultHint() },
+                ),
             )
         }
     }

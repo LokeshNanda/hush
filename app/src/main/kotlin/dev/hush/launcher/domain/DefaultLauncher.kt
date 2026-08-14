@@ -8,7 +8,7 @@ import android.os.Build
 
 fun isDefaultLauncher(context: Context): Boolean {
     if (Build.VERSION.SDK_INT >= 29) {
-        val roleManager = context.getSystemService(RoleManager::class.java)
+        val roleManager = context.getSystemService(RoleManager::class.java) ?: return false
         return roleManager.isRoleHeld(RoleManager.ROLE_HOME)
     }
     val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)

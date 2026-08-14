@@ -72,18 +72,23 @@ fun HushApp(container: AppContainer) {
                         val screenTime by vm.screenTimeText.collectAsState()
                         val settings by vm.settings.collectAsState()
                         val context = LocalContext.current
-                        var showDefaultHint by remember { mutableStateOf(!isDefaultLauncher(context)) }
+                        var isDefault by remember { mutableStateOf(isDefaultLauncher(context)) }
                         LifecycleResumeEffect(Unit) {
-                            showDefaultHint = !isDefaultLauncher(context)
+                            isDefault = isDefaultLauncher(context)
                             onPauseOrDispose { }
                         }
                         HomeScreen(
                             vm = vm,
                             screenTimeText = screenTime,
                             onEnableScreenTime = if (screenTime == null && !settings.usageHintDismissed) {
-                                { context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
+                                {
+                                    try {
+                                        context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+                                    } catch (_: Exception) {
+                                    }
+                                }
                             } else null,
-                            showDefaultHint = showDefaultHint,
+                            showDefaultHint = !isDefault && !appSettings!!.defaultHintDismissed,
                         )
                     }
                     is Screen.Search -> {

@@ -86,12 +86,20 @@ fun OnboardingScreen(container: AppContainer) {
                     modifier = Modifier.clickable {
                         if (Build.VERSION.SDK_INT >= 29) {
                             val roleManager = context.getSystemService(RoleManager::class.java)
-                            if (!roleManager.isRoleHeld(RoleManager.ROLE_HOME)) {
+                            if (roleManager == null) {
+                                try {
+                                    context.startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
+                                } catch (_: Exception) {
+                                }
+                            } else if (!roleManager.isRoleHeld(RoleManager.ROLE_HOME)) {
                                 roleLauncher.launch(roleManager.createRequestRoleIntent(RoleManager.ROLE_HOME))
                                 return@clickable
                             }
                         } else {
-                            context.startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
+                            try {
+                                context.startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
+                            } catch (_: Exception) {
+                            }
                         }
                         step = 2
                     }.padding(vertical = 24.dp),
@@ -111,7 +119,10 @@ fun OnboardingScreen(container: AppContainer) {
                     "enable screen time",
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.clickable {
-                        context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+                        try {
+                            context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+                        } catch (_: Exception) {
+                        }
                     }.padding(vertical = 12.dp),
                 )
                 Spacer(Modifier.weight(1f))
