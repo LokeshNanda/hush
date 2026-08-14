@@ -13,9 +13,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.hush.launcher.data.settings.HushSettings
 import dev.hush.launcher.di.AppContainer
@@ -70,7 +73,11 @@ fun HushApp(container: AppContainer) {
                         val screenTime by vm.screenTimeText.collectAsState()
                         val settings by vm.settings.collectAsState()
                         val context = LocalContext.current
-                        val showDefaultHint = remember { !isDefaultLauncher(context) }
+                        var showDefaultHint by remember { mutableStateOf(!isDefaultLauncher(context)) }
+                        LifecycleResumeEffect(Unit) {
+                            showDefaultHint = !isDefaultLauncher(context)
+                            onPauseOrDispose { }
+                        }
                         HomeScreen(
                             vm = vm,
                             screenTimeText = screenTime,
