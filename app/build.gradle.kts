@@ -43,6 +43,10 @@ android {
     sourceSets["main"].kotlin.srcDir("src/main/kotlin")
     sourceSets["test"].kotlin.srcDir("src/test/kotlin")
     sourceSets["androidTest"].kotlin.srcDir("src/androidTest/kotlin")
+
+    lint {
+        baseline = file("lint-baseline.xml")
+    }
 }
 
 dependencies {
